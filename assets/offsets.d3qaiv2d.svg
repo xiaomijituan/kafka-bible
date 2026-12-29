@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" role="img" aria-labelledby="t d">
+  <title id="t">0.2 消费端：消费者组 notification-cg 的位移</title>
+  <desc id="d">主题 order.events.v1 的分区 P0 有 offset 0 的 evt-1，下一条是 offset 1；NotificationListener 以 groupId notification-cg 拉取记录、处理并提交位移；位移记录在 __consumer_offsets 中，该组在分区 0 的位移是 1；重启后同组从 offset 1 继续读，不重读 offset 0。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2b6b95"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="480" fill="#f4f8fb"/>
+
+  <text x="32" y="44" font-size="20" font-weight="700" fill="#1b2b33">0.2 消费端：消费者组 notification-cg 的位移</text>
+  <text x="32" y="72" font-size="13" fill="#42565f">容器按 groupId 加入消费者组，poll 读记录、处理并提交位移；重启后同组从已提交的位移继续读。</text>
+
+  <rect x="32" y="110" width="280" height="280" rx="16" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="172" y="144" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">主题 order.events.v1</text>
+
+  <rect x="52" y="164" width="240" height="100" rx="10" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="172" y="194" text-anchor="middle" font-size="13" fill="#1b2b33">分区 P0</text>
+  <text x="172" y="220" text-anchor="middle" font-size="12" fill="#42565f">offset 0：evt-1</text>
+  <text x="172" y="246" text-anchor="middle" font-size="12" fill="#42565f">下一条：offset 1</text>
+
+  <rect x="52" y="276" width="240" height="44" rx="10" fill="#f7fafc" stroke="#dce7ee" stroke-width="2"/>
+  <text x="172" y="303" text-anchor="middle" font-size="12" fill="#5b7078">分区 P1：无消息</text>
+
+  <rect x="52" y="328" width="240" height="44" rx="10" fill="#f7fafc" stroke="#dce7ee" stroke-width="2"/>
+  <text x="172" y="355" text-anchor="middle" font-size="12" fill="#5b7078">分区 P2：无消息</text>
+
+  <rect x="400" y="110" width="270" height="280" rx="16" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="535" y="144" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">NotificationListener</text>
+  <text x="535" y="176" text-anchor="middle" font-size="12" fill="#42565f">groupId: notification-cg</text>
+  <text x="535" y="204" text-anchor="middle" font-size="12" fill="#42565f">poll 拉取一批记录</text>
+  <text x="535" y="232" text-anchor="middle" font-size="12" fill="#42565f">逐条调用监听方法</text>
+  <text x="535" y="260" text-anchor="middle" font-size="12" fill="#42565f">打印 RECEIVED 日志</text>
+  <text x="535" y="288" text-anchor="middle" font-size="12" fill="#42565f">处理完成后提交位移</text>
+
+  <rect x="740" y="110" width="228" height="280" rx="16" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="854" y="144" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">__consumer_offsets</text>
+  <text x="854" y="176" text-anchor="middle" font-size="12" fill="#42565f">group: notification-cg</text>
+  <text x="854" y="204" text-anchor="middle" font-size="12" fill="#42565f">topic: order.events.v1</text>
+  <text x="854" y="232" text-anchor="middle" font-size="12" fill="#42565f">partition: 0 → offset: 1</text>
+  <text x="854" y="260" text-anchor="middle" font-size="12" fill="#42565f">重启后从这里继续读</text>
+  <text x="854" y="288" text-anchor="middle" font-size="12" fill="#42565f">不重读 offset 0</text>
+
+  <rect x="32" y="410" width="936" height="54" rx="12" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="500" y="441" text-anchor="middle" font-size="13" fill="#1b2b33">重启后同一个消费者组先查 __consumer_offsets；该组在分区 0 的位移是 1，于是从 offset 1 继续读，不重读 offset 0。</text>
+
+  <line x1="312" y1="220" x2="400" y2="220" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="670" y1="220" x2="740" y2="220" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>
