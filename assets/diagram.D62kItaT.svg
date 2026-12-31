@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460" role="img" aria-labelledby="t d">
+  <title id="t">O2 支付事件的事务边界与补偿对账</title>
+  <desc id="d">本地支付服务收到支付网关的扣款结果后，在同一个本地数据库事务里写入业务记录与 payment_outbox 行；中继进程把 outbox 行投递到 payment.events.v1；PaymentListener 属于消费者组 payment-cg，以 isolation.level=read_committed 读取 payment.events.v1，在同一个 Kafka 事务中写入 payment.succeeded.v1 并通过 sendOffsetsToTransaction() 提交位移；对账任务在日终比对 payment_record 与网关账单。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2b6b95"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="460" fill="#f4f8fb"/>
+
+  <text x="40" y="44" font-size="20" font-weight="700" fill="#1b2b33">O2 支付事件的事务边界与补偿对账</text>
+  <text x="40" y="70" font-size="13" fill="#42565f">Kafka 事务覆盖读、处理、写；网关结果由本地服务写入 outbox，经中继投递与日终对账。</text>
+
+  <rect x="40" y="100" width="170" height="150" rx="16" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="125" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">支付网关</text>
+  <text x="125" y="164" text-anchor="middle" font-size="13" fill="#42565f">外部系统</text>
+  <text x="125" y="194" text-anchor="middle" font-size="13" fill="#42565f">扣款成功即生效</text>
+
+  <rect x="240" y="100" width="190" height="150" rx="16" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="335" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">payment_outbox</text>
+  <text x="335" y="164" text-anchor="middle" font-size="13" fill="#42565f">中继进程投递 outbox 行</text>
+  <text x="335" y="194" text-anchor="middle" font-size="13" fill="#42565f">状态 PENDING / SENT</text>
+
+  <rect x="460" y="100" width="170" height="150" rx="16" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="545" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">payment.events.v1</text>
+  <text x="545" y="164" text-anchor="middle" font-size="13" fill="#42565f">支付事件</text>
+  <text x="545" y="194" text-anchor="middle" font-size="13" fill="#42565f">key = orderId</text>
+
+  <rect x="660" y="100" width="300" height="150" rx="16" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="810" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">PaymentListener</text>
+  <text x="810" y="160" text-anchor="middle" font-size="13" fill="#42565f">group.id = payment-cg</text>
+  <text x="810" y="186" text-anchor="middle" font-size="13" fill="#42565f">isolation.level=read_committed</text>
+  <text x="810" y="212" text-anchor="middle" font-size="12" fill="#42565f">sendOffsetsToTransaction()</text>
+
+  <rect x="660" y="310" width="300" height="110" rx="16" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="810" y="340" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">payment.succeeded.v1</text>
+  <text x="810" y="370" text-anchor="middle" font-size="13" fill="#42565f">支付成功事件</text>
+  <text x="810" y="396" text-anchor="middle" font-size="13" fill="#42565f">read_committed 消费端可见</text>
+
+  <rect x="40" y="310" width="330" height="110" rx="16" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="205" y="340" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">对账任务</text>
+  <text x="205" y="370" text-anchor="middle" font-size="13" fill="#42565f">日终核对 · 冲正 / 补账</text>
+  <text x="205" y="396" text-anchor="middle" font-size="13" fill="#42565f">比对 payment_record 与网关账单</text>
+
+  <line x1="210" y1="180" x2="240" y2="180" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="430" y1="180" x2="460" y2="180" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="630" y1="180" x2="660" y2="180" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="335" y1="250" x2="335" y2="310" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="810" y1="250" x2="810" y2="310" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="352" y="286" font-size="12" fill="#42565f">日终比对</text>
+  <text x="664" y="286" font-size="12" fill="#42565f">位移与事件同事务</text>
+</svg>

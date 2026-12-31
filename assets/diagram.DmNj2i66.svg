@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" role="img" aria-labelledby="t d">
+  <title id="t">0.3 默认分区器怎样决定一条记录进入哪个分区</title>
+  <desc id="d">主题 order.events.v1 有 3 个分区 P0、P1、P2。key=1001 的 OrderCreated 与 OrderPaid 落在 P0 的 offset 0 与 offset 1，key=1002 的 OrderCreated 落在 P0 的 offset 2；key=1003 的 OrderCreated 落在 P1 的 offset 0；key=1005 的 OrderCreated 与 OrderPaid 落在 P2 的 offset 0 与 offset 1。分区扩到 4 个后 key=1005 从 P2 改落 P0。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2b6b95"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="520" fill="#f4f8fb"/>
+
+  <text x="32" y="44" font-size="20" font-weight="700" fill="#1b2b33">0.3 分区、Key 与顺序性：同 key 进同一分区，分区内按 offset 有序</text>
+  <text x="32" y="72" font-size="13" fill="#42565f">主题 order.events.v1 有 3 个分区；带 key 的记录按 murmur2（MurmurHash2）哈希取模选分区，同一 key 每次得到同一分区号。</text>
+
+  <rect x="32" y="104" width="270" height="200" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="167" y="134" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2b33">生产者发送的记录</text>
+  <text x="167" y="166" text-anchor="middle" font-size="12" fill="#42565f">key=1001  OrderCreated</text>
+  <text x="167" y="192" text-anchor="middle" font-size="12" fill="#42565f">key=1001  OrderPaid</text>
+  <text x="167" y="218" text-anchor="middle" font-size="12" fill="#42565f">key=1002  OrderCreated</text>
+  <text x="167" y="244" text-anchor="middle" font-size="12" fill="#42565f">key=1003  OrderCreated</text>
+  <text x="167" y="270" text-anchor="middle" font-size="12" fill="#42565f">key=1005  OrderCreated</text>
+
+  <rect x="356" y="104" width="300" height="200" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="506" y="134" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2b33">默认分区器</text>
+  <text x="506" y="166" text-anchor="middle" font-size="12" fill="#42565f">带 key：hash = murmur2(key)</text>
+  <text x="506" y="192" text-anchor="middle" font-size="12" fill="#42565f">分区号 = (hash 取正) % 3</text>
+  <text x="506" y="218" text-anchor="middle" font-size="12" fill="#42565f">同一 key 每次得到同一分区号</text>
+  <text x="506" y="244" text-anchor="middle" font-size="12" fill="#42565f">无 key：粘性分区器按批切换</text>
+
+  <rect x="696" y="104" width="272" height="200" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="832" y="134" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2b33">扩容与热点</text>
+  <text x="832" y="166" text-anchor="middle" font-size="12" fill="#42565f">分区扩到 4 个：取模改为 4</text>
+  <text x="832" y="192" text-anchor="middle" font-size="12" fill="#42565f">key=1005 从 P2 改落 P0</text>
+  <text x="832" y="218" text-anchor="middle" font-size="12" fill="#42565f">同一个 key 的落点随之改变</text>
+  <text x="832" y="244" text-anchor="middle" font-size="12" fill="#42565f">热点 key 集中在一个分区</text>
+  <text x="832" y="270" text-anchor="middle" font-size="12" fill="#42565f">自定义分区器可拆分热点</text>
+
+  <line x1="302" y1="204" x2="356" y2="204" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="390" y1="304" x2="180" y2="352" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="500" y1="304" x2="500" y2="352" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="620" y1="304" x2="820" y2="352" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="32" y="352" width="296" height="136" rx="14" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="180" y="382" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">分区 P0</text>
+  <text x="180" y="410" text-anchor="middle" font-size="12" fill="#42565f">offset 0  key=1001  OrderCreated</text>
+  <text x="180" y="434" text-anchor="middle" font-size="12" fill="#42565f">offset 1  key=1001  OrderPaid</text>
+  <text x="180" y="458" text-anchor="middle" font-size="12" fill="#42565f">offset 2  key=1002  OrderCreated</text>
+
+  <rect x="352" y="352" width="296" height="136" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="500" y="382" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">分区 P1</text>
+  <text x="500" y="410" text-anchor="middle" font-size="12" fill="#42565f">offset 0  key=1003  OrderCreated</text>
+
+  <rect x="672" y="352" width="296" height="136" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="820" y="382" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">分区 P2</text>
+  <text x="820" y="410" text-anchor="middle" font-size="12" fill="#42565f">offset 0  key=1005  OrderCreated</text>
+  <text x="820" y="434" text-anchor="middle" font-size="12" fill="#42565f">offset 1  key=1005  OrderPaid</text>
+
+  <text x="32" y="514" font-size="12" fill="#5b7078">分区内按 offset 递增有序；分区 P0、P1、P2 之间没有全局先后。图示落点按 4.4.0 源码 murmur2 公式计算。</text>
+</svg>

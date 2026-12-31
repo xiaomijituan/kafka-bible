@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460" width="1000" height="460" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">图 4-1 副本确认边界与消费可见位移</title>
+  <desc id="diagram-desc">分区 orders-0 的首领副本以 acks=all 接收生产者批次，高水位 HW=9 小于日志末端位移 LEO=12，跟随副本确认后高水位推进，消费者组只能读取位移小于 HW 的消息，ISR 不足时首领副本拒绝写入。</desc>
+  <rect x="0" y="0" width="1000" height="460" fill="#f4f8fb"/>
+
+  <text x="500" y="38" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="700" fill="#0f172a" text-anchor="middle">图 4-1 副本确认边界与消费可见位移</text>
+  <text x="500" y="64" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#475569" text-anchor="middle">LEO 是下一条待写位移，HW 是 ISR 全部确认的最大位移，消费者只读到 HW 之前</text>
+
+  <!-- 生产者 -->
+  <rect x="24" y="96" width="210" height="132" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="129" y="128" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">生产者</text>
+  <text x="129" y="160" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">acks=all 发送批次</text>
+  <text x="129" y="186" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">等待 ISR 确认</text>
+  <text x="129" y="212" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">收到确认才返回</text>
+
+  <!-- Leader 副本 -->
+  <rect x="290" y="96" width="420" height="132" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="500" y="128" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">Leader 副本（分区 orders-0）</text>
+  <text x="500" y="160" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">LEO=12：下一条待写位移</text>
+  <text x="500" y="186" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">HW=9：ISR 全部确认的最大位移</text>
+  <text x="500" y="212" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">min.insync.replicas=2 才允许写入</text>
+
+  <!-- Follower 副本 -->
+  <rect x="766" y="96" width="210" height="132" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="871" y="128" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">Follower 副本</text>
+  <text x="871" y="160" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">拉取 Leader 日志</text>
+  <text x="871" y="186" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">同步后回报确认</text>
+  <text x="871" y="212" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">落后超时被移出 ISR</text>
+
+  <!-- 故障切换 -->
+  <rect x="24" y="300" width="210" height="132" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="129" y="332" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">故障切换</text>
+  <text x="129" y="364" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">ISR 不足时拒绝写入</text>
+  <text x="129" y="390" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">避免静默丢数据</text>
+  <text x="129" y="416" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">acks=all 守住确认边界</text>
+
+  <!-- 消费者组 -->
+  <rect x="290" y="300" width="420" height="132" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="500" y="332" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">消费者组 order-group</text>
+  <text x="500" y="364" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">只能读取位移小于 HW 的消息</text>
+  <text x="500" y="390" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">提交位移 committed=8</text>
+  <text x="500" y="416" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">手动提交在业务处理成功后</text>
+
+  <!-- 排障入口 -->
+  <rect x="766" y="300" width="210" height="132" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="871" y="332" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">排障入口</text>
+  <text x="871" y="360" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1e293b" text-anchor="middle">consumer-groups --describe</text>
+  <text x="871" y="386" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">看 LAG 与磁盘空间</text>
+  <text x="871" y="412" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">先核对 HW 与 LEO</text>
+
+  <!-- 箭头与连线：端点全部落在卡片边框上 -->
+  <line x1="234" y1="162" x2="290" y2="162" stroke="#334155" stroke-width="2"/>
+  <polygon points="290,162 281,157 281,167" fill="#334155"/>
+
+  <line x1="710" y1="140" x2="766" y2="140" stroke="#334155" stroke-width="2"/>
+  <polygon points="766,140 757,135 757,145" fill="#334155"/>
+
+  <line x1="766" y1="185" x2="710" y2="185" stroke="#334155" stroke-width="2"/>
+  <polygon points="710,185 719,180 719,190" fill="#334155"/>
+
+  <line x1="500" y1="228" x2="500" y2="300" stroke="#334155" stroke-width="2"/>
+  <polygon points="500,300 495,291 505,291" fill="#334155"/>
+
+  <line x1="234" y1="366" x2="290" y2="366" stroke="#334155" stroke-width="2"/>
+  <polygon points="290,366 281,361 281,371" fill="#334155"/>
+
+  <line x1="710" y1="366" x2="766" y2="366" stroke="#334155" stroke-width="2"/>
+  <polygon points="766,366 757,361 757,371" fill="#334155"/>
+
+  <!-- 连线旁标签 -->
+  <text x="738" y="132" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#334155" text-anchor="middle">复制</text>
+  <text x="738" y="177" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#334155" text-anchor="middle">确认</text>
+  <text x="512" y="270" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#334155" text-anchor="start">拉取并受 HW 限制</text>
+  <text x="262" y="358" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#334155" text-anchor="middle">暂停</text>
+  <text x="738" y="358" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#334155" text-anchor="middle">定位</text>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460" role="img" aria-labelledby="t d">
+  <title id="t">1.4 消费者组与重平衡：协调器分配、超时与重触发</title>
+  <desc id="d">组协调器把主题 order.events.v1 的 3 个分区分配给消费者组 notification-cg 的 3 个成员，每个成员各分到 1 个分区；成员 C2 应用卡顿，两次 poll 的间隔超过 max.poll.interval.ms，协调器把 C2 移出组并触发重平衡，P1 被分给 C1 或新加入的成员。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2b6b95"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="460" fill="#f4f8fb"/>
+
+  <text x="40" y="44" font-size="20" font-weight="700" fill="#1b2b33">1.4 消费者组与重平衡：协调器分配、超时与重触发</text>
+  <text x="40" y="66" font-size="13" fill="#42565f">组协调器把主题 order.events.v1 的 3 个分区分配给消费者组 notification-cg 的 3 个成员，每个成员各分到 1 个分区。</text>
+  <text x="40" y="84" font-size="13" fill="#42565f">成员 C2 应用卡顿，两次 poll 的间隔超过 max.poll.interval.ms，协调器把 C2 移出组并触发重平衡，P1 被分给 C1 或新加入的成员。</text>
+
+  <!-- 组协调器 -->
+  <rect x="40" y="120" width="250" height="180" rx="16" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="165" y="152" text-anchor="middle" font-size="16" font-weight="700" fill="#1b2b33">组协调器</text>
+  <text x="165" y="180" text-anchor="middle" font-size="12" fill="#42565f">broker 上维护组状态的角色</text>
+  <text x="165" y="208" text-anchor="middle" font-size="12" fill="#42565f">成员登记 · 心跳检测 · 位移</text>
+  <text x="165" y="236" text-anchor="middle" font-size="12" fill="#42565f">__consumer_offsets</text>
+  <text x="165" y="264" text-anchor="middle" font-size="12" fill="#42565f">session.timeout.ms 默认 45000</text>
+  <text x="165" y="290" text-anchor="middle" font-size="12" fill="#5b7078">协调器故障时由新协调器恢复组状态</text>
+
+  <!-- 主题与分区 -->
+  <rect x="360" y="120" width="290" height="270" rx="18" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="505" y="152" text-anchor="middle" font-size="16" font-weight="700" fill="#1b2b33">topic: order.events.v1</text>
+  <text x="505" y="178" text-anchor="middle" font-size="12" fill="#42565f">消费者组 notification-cg</text>
+  <text x="505" y="202" text-anchor="middle" font-size="12" fill="#5b7078">3 分区 · 3 副本</text>
+
+  <rect x="380" y="220" width="250" height="48" rx="10" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="505" y="249" text-anchor="middle" font-size="13" fill="#1b2b33">P0 → 分给 C1</text>
+  <rect x="380" y="278" width="250" height="48" rx="10" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="505" y="307" text-anchor="middle" font-size="13" fill="#1b2b33">P1 → 分给 C2</text>
+  <rect x="380" y="336" width="250" height="48" rx="10" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="505" y="365" text-anchor="middle" font-size="13" fill="#1b2b33">P2 → 分给 C3</text>
+
+  <!-- 成员 -->
+  <rect x="740" y="120" width="220" height="72" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="850" y="148" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">成员 C1</text>
+  <text x="850" y="172" text-anchor="middle" font-size="12" fill="#42565f">持有 P0 · 每 3000 毫秒发心跳</text>
+
+  <rect x="740" y="210" width="220" height="72" rx="14" fill="#fdf2ef" stroke="#e0a293" stroke-width="2"/>
+  <text x="850" y="238" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">成员 C2 · 应用卡顿</text>
+  <text x="850" y="262" text-anchor="middle" font-size="12" fill="#8a5444">两次 poll 间隔超过 300000 毫秒</text>
+
+  <rect x="740" y="300" width="220" height="72" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="850" y="328" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">成员 C3</text>
+  <text x="850" y="352" text-anchor="middle" font-size="12" fill="#42565f">持有 P2 · 持续发心跳</text>
+
+  <!-- 协调器下发分配方案 -->
+  <text x="325" y="198" text-anchor="middle" font-size="12" fill="#2b6b95">分配方案</text>
+  <line x1="290" y1="210" x2="360" y2="210" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 分区到成员 -->
+  <line x1="630" y1="244" x2="740" y2="156" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="630" y1="302" x2="740" y2="246" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="630" y1="360" x2="740" y2="336" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 心跳请求回到协调器 -->
+  <text x="505" y="102" text-anchor="middle" font-size="12" fill="#2b6b95">心跳请求</text>
+  <path d="M850 120 L850 110 L165 110 L165 120" fill="none" stroke="#2b6b95" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+
+  <text x="40" y="432" font-size="12" fill="#8a5444">C2 应用卡顿，两次 poll 的间隔超过 max.poll.interval.ms → 协调器把 C2 移出组并触发重平衡，P1 被分给 C1 或新加入的成员</text>
+</svg>

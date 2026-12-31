@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" role="img" aria-labelledby="t d">
+  <title id="t">2.1 分区日志与副本：segment、LEO、HW 与 LSO</title>
+  <desc id="d">分区 P0 的 leader 在 kafka-1 上维护多个 segment：segment 0（base offset 0）已封存，active segment（base offset 10）可继续写入；LEO 为 13，表示下一条写入位置；follower kafka-2 的 LEO 为 13，follower kafka-3 的 LEO 为 12；ISR 为 kafka-1、kafka-2、kafka-3，HW = min(ISR 的 LEO) = 12，offset 0 到 11 可见；LSO 是第一条未提交记录的位移，read_committed 的消费者只能读到位移小于 LSO 的记录。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2b6b95"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="480" fill="#f4f8fb"/>
+
+  <text x="32" y="44" font-size="20" font-weight="700" fill="#1b2b33">2.1 分区日志与副本：segment、LEO、HW 与 LSO</text>
+  <text x="32" y="72" font-size="13" fill="#42565f">每个分区一份追加日志；leader 写入并推进 LEO，follower 拉取复制；HW 之前才对消费者可见。</text>
+
+  <rect x="24" y="104" width="560" height="300" rx="18" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="304" y="136" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">分区 P0 的 leader · kafka-1</text>
+
+  <rect x="44" y="152" width="250" height="72" rx="12" fill="#f7fafc" stroke="#dce7ee" stroke-width="2"/>
+  <text x="169" y="180" text-anchor="middle" font-size="13" fill="#1b2b33">segment 0（base offset 0）</text>
+  <text x="169" y="204" text-anchor="middle" font-size="12" fill="#42565f">已封存 · 超过保留期可删除</text>
+
+  <rect x="310" y="152" width="254" height="72" rx="12" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="437" y="180" text-anchor="middle" font-size="13" fill="#1b2b33">active segment（base offset 10）</text>
+  <text x="437" y="204" text-anchor="middle" font-size="12" fill="#42565f">唯一可写入的段</text>
+
+  <rect x="44" y="244" width="158" height="72" rx="10" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="123" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2b33">LEO = 13</text>
+  <text x="123" y="296" text-anchor="middle" font-size="12" fill="#42565f">下一条写入位置</text>
+
+  <rect x="216" y="244" width="158" height="72" rx="10" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="295" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2b33">HW = 12</text>
+  <text x="295" y="296" text-anchor="middle" font-size="12" fill="#42565f">ISR 都已复制到 12</text>
+
+  <rect x="388" y="244" width="158" height="72" rx="10" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="467" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2b33">可读：offset &lt; 12</text>
+  <text x="467" y="296" text-anchor="middle" font-size="12" fill="#42565f">offset 0–11 可见</text>
+
+  <text x="44" y="348" font-size="12" fill="#42565f">leader 追加记录并推进 LEO；follower 追上后 HW 才推进</text>
+
+  <rect x="620" y="104" width="356" height="300" rx="18" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="798" y="136" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">follower 与 ISR</text>
+
+  <rect x="640" y="152" width="316" height="60" rx="10" fill="#f7fafc" stroke="#dce7ee" stroke-width="2"/>
+  <text x="798" y="178" text-anchor="middle" font-size="12" fill="#1b2b33">follower kafka-2 · LEO 13</text>
+  <text x="798" y="200" text-anchor="middle" font-size="12" fill="#42565f">已追平 leader</text>
+
+  <rect x="640" y="222" width="316" height="60" rx="10" fill="#f7fafc" stroke="#dce7ee" stroke-width="2"/>
+  <text x="798" y="248" text-anchor="middle" font-size="12" fill="#1b2b33">follower kafka-3 · LEO 12</text>
+  <text x="798" y="270" text-anchor="middle" font-size="12" fill="#42565f">落后 1 条，尚未追上</text>
+
+  <rect x="640" y="294" width="316" height="66" rx="10" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="798" y="320" text-anchor="middle" font-size="12" fill="#1b2b33">ISR = kafka-1、kafka-2、kafka-3</text>
+  <text x="798" y="342" text-anchor="middle" font-size="12" fill="#42565f">HW = min(ISR 的 LEO) = 12</text>
+
+  <text x="32" y="440" font-size="12" fill="#5b7078">LSO 是第一条未提交记录的位移；read_committed 的消费者只能读到位移小于 LSO 的记录。</text>
+
+  <line x1="584" y1="244" x2="620" y2="244" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

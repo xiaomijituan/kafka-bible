@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-labelledby="t d">
+  <title id="t">3.1 电商订单事件流：一次下单在单应用 orderflow 内的四个监听器</title>
+  <desc id="d">客户端以 POST /orders 调用 OrderController；OrderController 以 orderId 为 key 把 OrderCreated 写进主题 order.events.v1（3 分区、3 副本）。四个监听器分属四个消费者组：InventoryListener（inventory-cg）扣减库存并写 inventory.events.v1，CouponListener（coupon-cg）锁定优惠券并写 coupon.events.v1，NotificationListener（notification-cg）发送下单通知且不写下游主题，OrderStatusListener（order-status-cg）消费 inventory.events.v1 与 coupon.events.v1 并写 order.status.v1。每个监听器先写 processed_event 表再处理业务，唯一键由 group_id 与 event_id 组成；处理失败重试 3 次后写 order.events.v1.DLT。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2b6b95"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="560" fill="#f4f8fb"/>
+
+  <text x="32" y="44" font-size="20" font-weight="700" fill="#1b2b33">3.1 电商订单事件流：一次下单在单应用 orderflow 内的四个监听器</text>
+  <text x="32" y="70" font-size="13" fill="#42565f">POST /orders 交给 OrderController，以 orderId 为 key 写入 order.events.v1；四个消费者组各自读取。</text>
+
+  <rect x="32" y="112" width="150" height="66" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="107" y="140" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2b33">客户端</text>
+  <text x="107" y="164" text-anchor="middle" font-size="12" fill="#42565f">POST /orders</text>
+
+  <rect x="232" y="112" width="220" height="66" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="342" y="140" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2b33">OrderController</text>
+  <text x="342" y="164" text-anchor="middle" font-size="12" fill="#42565f">构造 OrderCreated 事件信封</text>
+
+  <rect x="500" y="96" width="290" height="104" rx="16" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="645" y="124" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">主题 order.events.v1</text>
+  <text x="645" y="148" text-anchor="middle" font-size="12" fill="#42565f">3 分区 · 3 副本 · key=orderId</text>
+  <rect x="523" y="162" width="76" height="26" rx="8" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="561" y="179" text-anchor="middle" font-size="12" fill="#1b2b33">P0</text>
+  <rect x="607" y="162" width="76" height="26" rx="8" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="645" y="179" text-anchor="middle" font-size="12" fill="#1b2b33">P1</text>
+  <rect x="691" y="162" width="76" height="26" rx="8" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="729" y="179" text-anchor="middle" font-size="12" fill="#1b2b33">P2</text>
+
+  <line x1="182" y1="145" x2="232" y2="145" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="452" y1="145" x2="500" y2="145" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <line x1="645" y1="200" x2="645" y2="222" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="140" y1="222" x2="860" y2="222" stroke="#2b6b95" stroke-width="2"/>
+  <line x1="140" y1="222" x2="140" y2="250" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="380" y1="222" x2="380" y2="250" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="620" y1="222" x2="620" y2="250" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="860" y1="222" x2="860" y2="250" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="32" y="250" width="216" height="150" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="140" y="276" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2b33">InventoryListener</text>
+  <text x="140" y="302" text-anchor="middle" font-size="12" fill="#42565f">group: inventory-cg</text>
+  <text x="140" y="328" text-anchor="middle" font-size="12" fill="#42565f">消费 order.events.v1</text>
+  <text x="140" y="353" text-anchor="middle" font-size="12" fill="#42565f">扣减库存</text>
+  <text x="140" y="378" text-anchor="middle" font-size="12" fill="#42565f">写 inventory.events.v1</text>
+
+  <rect x="272" y="250" width="216" height="150" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="380" y="276" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2b33">CouponListener</text>
+  <text x="380" y="302" text-anchor="middle" font-size="12" fill="#42565f">group: coupon-cg</text>
+  <text x="380" y="328" text-anchor="middle" font-size="12" fill="#42565f">消费 order.events.v1</text>
+  <text x="380" y="353" text-anchor="middle" font-size="12" fill="#42565f">锁定优惠券</text>
+  <text x="380" y="378" text-anchor="middle" font-size="12" fill="#42565f">写 coupon.events.v1</text>
+
+  <rect x="512" y="250" width="216" height="150" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="620" y="276" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2b33">NotificationListener</text>
+  <text x="620" y="302" text-anchor="middle" font-size="12" fill="#42565f">group: notification-cg</text>
+  <text x="620" y="328" text-anchor="middle" font-size="12" fill="#42565f">消费 order.events.v1</text>
+  <text x="620" y="353" text-anchor="middle" font-size="12" fill="#42565f">发送下单通知</text>
+  <text x="620" y="378" text-anchor="middle" font-size="12" fill="#42565f">不写下游主题</text>
+
+  <rect x="752" y="250" width="216" height="150" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="860" y="276" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2b33">OrderStatusListener</text>
+  <text x="860" y="302" text-anchor="middle" font-size="12" fill="#42565f">group: order-status-cg</text>
+  <text x="860" y="328" text-anchor="middle" font-size="12" fill="#42565f">消费 inventory.events.v1</text>
+  <text x="860" y="353" text-anchor="middle" font-size="12" fill="#42565f">消费 coupon.events.v1</text>
+  <text x="860" y="378" text-anchor="middle" font-size="12" fill="#42565f">写 order.status.v1</text>
+
+  <rect x="32" y="424" width="936" height="112" rx="16" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="500" y="452" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2b33">幂等与重试：processed_event（唯一键 group_id + event_id）· 失败重试 3 次后写 order.events.v1.DLT</text>
+  <text x="500" y="482" text-anchor="middle" font-size="13" fill="#42565f">每个监听器先写 processed_event 再处理业务，同一 eventId 只生效一次；重试耗尽的事件由 DeadLetterPublishingRecoverer 转投死信主题。</text>
+  <text x="500" y="510" text-anchor="middle" font-size="12" fill="#5b7078">四个消费者组各自提交位移，互不影响；积压与倾斜在 3.2 演练。</text>
+</svg>

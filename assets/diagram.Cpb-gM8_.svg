@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-labelledby="t d">
+  <title id="t">1.1 acks、重试与幂等：一条记录怎样被确认</title>
+  <desc id="d">主题 order.events.v1 有 3 个分区、3 个副本，min.insync.replicas=2，P0 leader=broker 1，ISR={1,2,3}。生产端开启 enable.idempotence=true、acks=all、retries=2147483647、delivery.timeout.ms=120000。记录进入 P0 leader；leader 追加日志，follower 从 leader 拉取记录并写入本地；min.insync.replicas=2 要求至少 2 个同步副本确认；broker 用 producerId 与 sequence number 去重；成功回调返回 RecordMetadata，失败回调返回异常。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2b6b95"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="560" fill="#f4f8fb"/>
+
+  <text x="32" y="44" font-size="20" font-weight="700" fill="#1b2b33">1.1 生产者可靠性：acks、重试、超时与幂等</text>
+  <text x="32" y="72" font-size="13" fill="#42565f">生产端配置 enable.idempotence=true、acks=all、delivery.timeout.ms=120000；leader 在 min.insync.replicas=2 的条件下回执；broker 用 producerId 与 sequence number 去重。</text>
+
+  <rect x="32" y="104" width="300" height="156" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="182" y="134" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">生产端配置</text>
+  <text x="182" y="164" text-anchor="middle" font-size="12" fill="#42565f">enable.idempotence=true</text>
+  <text x="182" y="190" text-anchor="middle" font-size="12" fill="#42565f">acks=all（等 ISR 全部确认）</text>
+  <text x="182" y="216" text-anchor="middle" font-size="12" fill="#42565f">delivery.timeout.ms=120000</text>
+  <text x="182" y="242" text-anchor="middle" font-size="12" fill="#42565f">retries=2147483647（默认）</text>
+
+  <rect x="384" y="104" width="280" height="156" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="524" y="134" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">主题 order.events.v1</text>
+  <text x="524" y="164" text-anchor="middle" font-size="12" fill="#42565f">3 个分区，3 个副本</text>
+  <text x="524" y="190" text-anchor="middle" font-size="12" fill="#42565f">min.insync.replicas=2</text>
+  <text x="524" y="216" text-anchor="middle" font-size="12" fill="#42565f">P0 leader=broker 1</text>
+  <text x="524" y="242" text-anchor="middle" font-size="12" fill="#42565f">ISR={1,2,3}</text>
+
+  <rect x="716" y="104" width="252" height="156" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="842" y="134" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">回执与重试</text>
+  <text x="842" y="164" text-anchor="middle" font-size="12" fill="#42565f">成功回调：RecordMetadata</text>
+  <text x="842" y="190" text-anchor="middle" font-size="12" fill="#42565f">topic、partition、offset</text>
+  <text x="842" y="216" text-anchor="middle" font-size="12" fill="#42565f">失败回调：异常</text>
+  <text x="842" y="242" text-anchor="middle" font-size="12" fill="#42565f">重试受 delivery.timeout.ms 限制</text>
+
+  <line x1="332" y1="182" x2="384" y2="182" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="664" y1="182" x2="716" y2="182" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="32" y="300" width="936" height="228" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="500" y="330" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">P0 分区的复制与幂等流程</text>
+
+  <rect x="56" y="352" width="160" height="88" rx="10" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="136" y="382" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2b33">leader 追加日志</text>
+  <text x="136" y="408" text-anchor="middle" font-size="11" fill="#42565f">producerId + 序列号</text>
+  <text x="136" y="428" text-anchor="middle" font-size="11" fill="#42565f">追加记录并分配 offset</text>
+
+  <rect x="256" y="352" width="160" height="88" rx="10" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="336" y="382" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2b33">复制到 follower</text>
+  <text x="336" y="408" text-anchor="middle" font-size="11" fill="#42565f">follower 拉取并写本地</text>
+  <text x="336" y="428" text-anchor="middle" font-size="11" fill="#42565f">同步副本进入 ISR</text>
+
+  <rect x="456" y="352" width="160" height="88" rx="10" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="536" y="382" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2b33">确认条件</text>
+  <text x="536" y="408" text-anchor="middle" font-size="11" fill="#42565f">min.insync.replicas=2</text>
+  <text x="536" y="428" text-anchor="middle" font-size="11" fill="#42565f">ISR 中至少 2 个确认</text>
+
+  <rect x="656" y="352" width="160" height="88" rx="10" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="736" y="382" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2b33">幂等去重</text>
+  <text x="736" y="408" text-anchor="middle" font-size="11" fill="#42565f">producerId + sequence number</text>
+  <text x="736" y="428" text-anchor="middle" font-size="11" fill="#42565f">重复序列号直接返回已有 offset</text>
+
+  <rect x="856" y="352" width="88" height="88" rx="10" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="900" y="382" text-anchor="middle" font-size="12" font-weight="700" fill="#1b2b33">acks=all</text>
+  <text x="900" y="408" text-anchor="middle" font-size="11" fill="#42565f">回执生产端</text>
+  <text x="900" y="428" text-anchor="middle" font-size="11" fill="#42565f">RecordMetadata</text>
+
+  <line x1="216" y1="396" x2="256" y2="396" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="416" y1="396" x2="456" y2="396" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="616" y1="396" x2="656" y2="396" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="816" y1="396" x2="856" y2="396" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="32" y="548" font-size="11" fill="#5b7078">开启幂等后，broker 按 producerId 与序列号拒绝重复写入，消费端仍可能重复处理；生产端使用 acks=all 时仍可能因超时重试造成重复投递，消费端需要业务幂等。</text>
+</svg>

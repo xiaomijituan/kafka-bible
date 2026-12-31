@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460" role="img" aria-labelledby="t d">
+  <title id="t">3.2 电商订单事件流的四类故障演练</title>
+  <desc id="d">orderflow 单应用的订单 order-status-cg、库存 inventory-cg、优惠券 coupon-cg、通知 notification-cg 四个监听器订阅 order.events.v1；四个演练分别停 kafka-2 观察 Isr 与 leader、杀掉一个消费者观察 inventory-cg 重平衡与 lag、让毒消息重试耗尽后写入 order.events.v1.DLT、用 --reset-offsets --to-earliest --execute 重置位移并由 processed_event 幂等表拦截重复。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2b6b95"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="460" fill="#f4f8fb"/>
+
+  <text x="40" y="42" font-size="20" font-weight="700" fill="#1b2b33">3.2 电商订单事件流的四类故障演练</text>
+  <text x="40" y="68" font-size="13" fill="#42565f">每个演练对应一个注入点、一组观察指标与一条通过判据。</text>
+
+  <rect x="40" y="92" width="250" height="358" rx="14" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="165" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2b33">orderflow 单应用</text>
+  <text x="165" y="146" text-anchor="middle" font-size="12" fill="#42565f">订阅 order.events.v1</text>
+
+  <rect x="60" y="162" width="210" height="34" rx="8" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="165" y="184" text-anchor="middle" font-size="12" fill="#1b2b33">订单 order-status-cg</text>
+
+  <rect x="60" y="206" width="210" height="34" rx="8" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="165" y="228" text-anchor="middle" font-size="12" fill="#1b2b33">库存 inventory-cg</text>
+
+  <rect x="60" y="250" width="210" height="34" rx="8" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="165" y="272" text-anchor="middle" font-size="12" fill="#1b2b33">优惠券 coupon-cg</text>
+
+  <rect x="60" y="294" width="210" height="34" rx="8" fill="#eaf4fb" stroke="#8ec9ea" stroke-width="2"/>
+  <text x="165" y="316" text-anchor="middle" font-size="12" fill="#1b2b33">通知 notification-cg</text>
+
+  <text x="165" y="356" text-anchor="middle" font-size="12" fill="#42565f">kafka-1 · kafka-2 · kafka-3</text>
+  <text x="165" y="378" text-anchor="middle" font-size="12" fill="#42565f">3 分区 · 3 副本</text>
+  <text x="165" y="400" text-anchor="middle" font-size="12" fill="#42565f">min.insync.replicas=2</text>
+  <text x="165" y="424" text-anchor="middle" font-size="12" fill="#42565f">四个消费者组各自订阅</text>
+
+  <rect x="320" y="92" width="640" height="82" rx="12" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="338" y="111" font-size="14" font-weight="700" fill="#1b2b33">演练一 停一台 broker</text>
+  <text x="338" y="130" font-size="11" fill="#42565f">注入：docker compose stop kafka-2</text>
+  <text x="338" y="146" font-size="11" fill="#42565f">观察：Isr 从 1,2,3 缩为 1,3，leader 重新选举</text>
+  <text x="338" y="162" font-size="11" fill="#42565f">判据：min.insync.replicas=2 仍满足，acks=all 写入成功</text>
+
+  <rect x="320" y="184" width="640" height="82" rx="12" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="338" y="203" font-size="14" font-weight="700" fill="#1b2b33">演练二 杀掉一个消费者</text>
+  <text x="338" y="222" font-size="11" fill="#42565f">注入：停止一个 orderflow 实例</text>
+  <text x="338" y="238" font-size="11" fill="#42565f">观察：inventory-cg 触发重平衡，lag 先升后降</text>
+  <text x="338" y="254" font-size="11" fill="#42565f">判据：3 个分区全部重新分配，lag 回到 0</text>
+
+  <rect x="320" y="276" width="640" height="82" rx="12" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="338" y="295" font-size="14" font-weight="700" fill="#1b2b33">演练三 毒消息重试耗尽后进入 DLT</text>
+  <text x="338" y="314" font-size="11" fill="#42565f">注入：写入 value 无法解析的记录</text>
+  <text x="338" y="330" font-size="11" fill="#42565f">观察：重试耗尽后写入 order.events.v1.DLT</text>
+  <text x="338" y="346" font-size="11" fill="#42565f">判据：原分区继续消费，DLT 记录可查可重放</text>
+
+  <rect x="320" y="368" width="640" height="82" rx="12" fill="#ffffff" stroke="#c7d7e1" stroke-width="2"/>
+  <text x="338" y="387" font-size="14" font-weight="700" fill="#1b2b33">演练四 重置位移重放</text>
+  <text x="338" y="406" font-size="11" fill="#42565f">注入：--reset-offsets --to-earliest --execute</text>
+  <text x="338" y="422" font-size="11" fill="#42565f">观察：监听器重读 order.events.v1 历史记录</text>
+  <text x="338" y="438" font-size="11" fill="#42565f">判据：processed_event 幂等表拦截重复</text>
+
+  <line x1="290" y1="133" x2="320" y2="133" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="290" y1="225" x2="320" y2="225" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="290" y1="317" x2="320" y2="317" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="290" y1="409" x2="320" y2="409" stroke="#2b6b95" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>
